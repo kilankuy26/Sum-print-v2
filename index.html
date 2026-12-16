@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sum Print</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #eff6ff; color: #0f172a; }
+    header { background: #1d4ed8; color: #fff; padding: 14px 16px; font-weight: bold; }
+    .box { max-width: 640px; margin: 14px auto; background: #fff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 14px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    button { background: #2563eb; color: #fff; border: none; padding: 9px 12px; border-radius: 7px; font-weight: bold; cursor: pointer; }
+    button.alt { background: #dbeafe; color: #1e3a8a; }
+    input, select { width: 100%; padding: 8px; margin: 4px 0 10px; border: 1px solid #cbd5e1; border-radius: 7px; box-sizing: border-box; }
+    .struk { border: 1.5px solid #1d4ed8; border-radius: 10px; padding: 14px; margin-top: 12px; }
+    .tengah { text-align: center; font-weight: bold; margin: 8px 0; }
+    .baris { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dotted #e2e8f0; font-size: 14px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>Sum Print</header>
+  <div class="box">
+    <label>Pilih Jenis Transaksi</label>
+    <select id="jenis">
+      <option value="Token Listrik">Token Listrik</option>
+      <option value="Transfer">Transfer</option>
+      <option value="Pulsa & Data">Pulsa & Data</option>
+      <option value="Tagihan / E-Wallet">Tagihan / E-Wallet</option>
+    </select>
+
+    <label>ID Pelanggan / No. Tujuan</label>
+    <input id="idPel" placeholder="Contoh: 56123456789" />
+
+    <label>Nama Pelanggan / Penerima</label>
+    <input id="namaPel" placeholder="Contoh: Budi Santoso" />
+
+    <label>Nominal (Rp)</label>
+    <input id="nominal" type="number" value="100000" />
+
+    <label>Biaya Admin (Rp)</label>
+    <input id="admin" type="number" value="2500" />
+
+    <label>Total Bayar (Rp)</label>
+    <input id="total" type="number" value="102500" />
+
+    <div id="wrapToken">
+      <label>Token Listrik (20 Digit)</label>
+      <input id="token" placeholder="1234-5678-9012-3456-7890" />
+    </div>
+
+    <label>Status</label>
+    <select id="status">
+      <option value="BERHASIL">BERHASIL</option>
+      <option value="PENDING">PENDING</option>
+      <option value="GAGAL">GAGAL</option>
+    </select>
+
+    <div class="row">
+      <button onclick="window.print()">Cetak Struk</button>
+      <button class="alt" onclick="salinStruk()">Salin Teks</button>
+      <button class="alt" onclick="hubBLE()">Hubungkan Bluetooth (BLE)</button>
+    </div>
+    <div id="info" style="font-size:13px;color:#1e3a8a;margin-top:6px;">Siap digunakan.</div>
+
+    <div class="struk">
+      <div class="tengah" style="font-size:16px;">SUM PRINT</div>
+      <div class="tengah" id="vStatus">BERHASIL</div>
+      <div class="baris"><span>Jenis</span><span id="vJenis">Token Listrik</span></div>
+      <div class="baris"><span>ID / Tujuan</span><span id="vId">-</span></div>
+      <div class="baris"><span>Nama</span><span id="vNama">-</span></div>
+      <div class="baris"><span>Nominal</span><span id="vNom">Rp 100.000</span></div>
+      <div class="baris"><span>Biaya Admin</span><span id="vAdm">Rp 2.500</span></div>
+      <div class="baris" style="font-weight:bold;"><span>Total</span><span id="vTot">Rp 102.500</span></div>
+      <div class="tengah" id="vTokenBox">Token: <span id="vToken">-</span></div>
+    </div>
+  </div>
+
+  <script>
+    const g = (id) => document.getElementById(id);
+    const rp = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
+
+    function updateUI() {
+      const jenis = g("jenis").value;
+      const isToken = jenis === "Token Listrik";
+      g("wrapToken").classList.toggle("hidden", !isToken);
+      g("vTokenBox").classList.toggle("hidden", !isToken);
+
+      const nom = Number(g("nominal").value) || 0;
+      const adm = Number(g("admin").value) || 0;
+      g("total").value = nom + adm;
+
+      g("vStatus").textContent = g("status").value;
+      g("vJenis").textContent = jenis;
+      g("vId").textContent = g("idPel").value || "-";
+      g("vNama").textContent = g("namaPel").value || "-";
+      g("vNom").textContent = rp(nom);
+      g("vAdm").textContent = rp(adm);
+      g("vTot").textContent = rp(nom + adm);
+      g("vToken").textContent = g("token").value || "-";
+    }
+
+    ["jenis", "idPel", "namaPel", "nominal", "admin", "token", "status"].forEach((id) => {
+      g(id).addEventListener("input", updateUI);
+      g(id).addEventListener("change", updateUI);
+    });
+
+    function salinStruk() {
+      const lines = [
+        "SUM PRINT",
+        "Status: " + g("status").value,
+        "Jenis: " + g("jenis").value,
+        "ID: " + (g("idPel").value || "-"),
+        "Nama: " + (g("namaPel").value || "-"),
+        "Nominal: " + rp(g("nominal").value),
+        "Biaya Admin: " + rp(g("admin").value),
+        "Total: " + rp(g("total").value)
+      ];
+      if (g("jenis").value === "Token Listrik") lines.push("Token: " + (g("token").value || "-"));
+      navigator.clipboard?.writeText(lines.join("\n"));
+      g("info").textContent = "Teks struk disalin.";
+    }
+
+    async function hubBLE() {
+      if (!navigator.bluetooth) {
+        g("info").textContent = "Web Bluetooth tidak tersedia di browser ini. Gunakan Cetak Struk atau Salin Teks.";
+        return;
+      }
+      try {
+        const dev = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb", "0000ffe0-0000-1000-8000-00805f9b34fb"]
+        });
+        g("info").textContent = "Terpilih: " + (dev.name || "Perangkat Bluetooth");
+      } catch (e) {
+        g("info").textContent = "Koneksi dibatalkan atau gagal.";
+      }
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
