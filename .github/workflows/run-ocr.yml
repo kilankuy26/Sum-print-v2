@@ -1,0 +1,14 @@
+name: Run OCR Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect ZIP file
+        run: unzip -l sp09_ocr_fix.zip
